@@ -1,0 +1,130 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user's AuraRank progression profile, active monthly season, and streak counters.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "User display name (1-60 chars)." },
+        "currentRank": {
+          "type": "string",
+          "enum": ["OBSIDIAN", "BRONZE", "SILVER", "GOLD", "PLATINUM", "MYTHIC"],
+          "description": "Current active rank tier."
+        },
+        "highestRank": {
+          "type": "string",
+          "enum": ["OBSIDIAN", "BRONZE", "SILVER", "GOLD", "PLATINUM", "MYTHIC"],
+          "description": "Highest rank tier ever achieved."
+        },
+        "currentSeasonKey": { "type": "string", "description": "Active month key in YYYY-MM format." },
+        "monthlyXp": { "type": "integer", "description": "XP accumulated in currentSeasonKey." },
+        "totalCompletions": { "type": "integer", "description": "Lifetime completed habit logs." },
+        "currentStreak": { "type": "integer", "description": "Current consecutive day streak." },
+        "bestStreak": { "type": "integer", "description": "Best consecutive day streak." },
+        "lastActiveDate": { "type": "string", "description": "Optional last completion date YYYY-MM-DD." },
+        "lastSeasonOutcome": {
+          "type": "string",
+          "enum": ["NONE", "PROMOTED", "HELD", "DEMOTED"],
+          "description": "Outcome badge from the most recently closed month."
+        },
+        "lastSeasonKey": { "type": "string", "description": "Optional previous month key YYYY-MM." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "currentRank", "highestRank", "currentSeasonKey", "monthlyXp", "totalCompletions", "currentStreak", "bestStreak", "lastSeasonOutcome", "createdAt", "updatedAt"]
+    },
+    "Habit": {
+      "title": "Habit",
+      "description": "A user-defined daily habit with XP difficulty and liquid-glass accent.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Habit title (1-60 chars)." },
+        "category": {
+          "type": "string",
+          "enum": ["MIND", "BODY", "FOCUS", "CRAFT", "HEALTH", "CUSTOM"],
+          "description": "Habit domain category."
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["LIGHT", "CORE", "ELITE"],
+          "description": "Effort tier determining XP value."
+        },
+        "xpValue": { "type": "integer", "description": "Rank XP awarded per daily completion (1-100)." },
+        "accentKey": {
+          "type": "string",
+          "enum": ["SILVER", "CYAN", "GOLD", "EMERALD", "VIOLET", "ROSE"],
+          "description": "Liquid glass tint accent."
+        },
+        "targetPerWeek": { "type": "integer", "description": "Target completions per week (1-7)." },
+        "archived": { "type": "boolean", "description": "Whether the habit is archived." },
+        "sortOrder": { "type": "integer", "description": "Display ordering." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "title", "category", "difficulty", "xpValue", "accentKey", "targetPerWeek", "archived", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "HabitLog": {
+      "title": "HabitLog",
+      "description": "Daily completion record for a habit using deterministic id habitId_dateKey.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "habitId": { "type": "string", "description": "Referenced habit document ID." },
+        "dateKey": { "type": "string", "description": "Date key in YYYY-MM-DD format." },
+        "seasonKey": { "type": "string", "description": "Month key in YYYY-MM format." },
+        "xpEarned": { "type": "integer", "description": "XP awarded (1-100)." },
+        "completed": { "type": "boolean", "description": "Whether completed on dateKey." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "habitId", "dateKey", "seasonKey", "xpEarned", "completed", "createdAt", "updatedAt"]
+    },
+    "SeasonRecord": {
+      "title": "SeasonRecord",
+      "description": "Closed or active monthly ranking season record keyed by YYYY-MM.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "seasonKey": { "type": "string", "description": "Month key in YYYY-MM format." },
+        "startingRank": {
+          "type": "string",
+          "enum": ["OBSIDIAN", "BRONZE", "SILVER", "GOLD", "PLATINUM", "MYTHIC"]
+        },
+        "endingRank": {
+          "type": "string",
+          "enum": ["OBSIDIAN", "BRONZE", "SILVER", "GOLD", "PLATINUM", "MYTHIC"]
+        },
+        "outcome": {
+          "type": "string",
+          "enum": ["ACTIVE", "PROMOTED", "HELD", "DEMOTED"]
+        },
+        "xpEarned": { "type": "integer", "description": "Total XP earned in the season." },
+        "completions": { "type": "integer", "description": "Total habit completions in the season." },
+        "targetXp": { "type": "integer", "description": "XP required to hold rank." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "seasonKey", "startingRank", "endingRank", "outcome", "xpEarned", "completions", "targetXp", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user rank progression and active monthly season state."
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": { "$ref": "#/entities/Habit" },
+      "description": "User's daily habits."
+    },
+    "/users/{userId}/logs/{logId}": {
+      "schema": { "$ref": "#/entities/HabitLog" },
+      "description": "Day-wise habit completion logs."
+    },
+    "/users/{userId}/seasons/{seasonKey}": {
+      "schema": { "$ref": "#/entities/SeasonRecord" },
+      "description": "Monthly ranking season history."
+    }
+  }
+}

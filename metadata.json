@@ -1,0 +1,6 @@
+{
+  "name": "AuraRank",
+  "description": "Daily habit tracker with monthly ranking seasons, demotion stakes, pure-black iOS-inspired UI, and interactive liquid glass buttons.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
